@@ -1,0 +1,139 @@
+# Desafio de Programação: CRUD de Alunos (Delta Global)
+
+Este repositório contém a solução para o desafio técnico de desenvolvimento Full Stack, implementando um CRUD de alunos com autenticação, conforme especificado no documento de requisitos.
+
+## 📋 Sobre o Projeto
+
+O objetivo é desenvolver um sistema para gerenciar informações de alunos (nome, email, telefone, endereço e foto), permitindo a criação, leitura, atualização e exclusão (CRUD) desses registros. O projeto segue uma arquitetura **RESTful**, separando claramente o Back-end (API) do Front-end.
+
+## 🚀 Tecnologias Utilizadas
+
+O projeto foi desenvolvido utilizando uma stack moderna, priorizando a organização, tipagem estática e componentização.
+
+### Front-end
+* **React:** Biblioteca para construção de interfaces interativas.
+* **TypeScript:** Superset do JavaScript que adiciona tipagem estática, aumentando a segurança e escalabilidade do código.
+* **Tailwind CSS:** Framework *utility-first* para estilização rápida e responsiva.
+
+### Back-end
+* **PHP 8.1+:** Linguagem base do servidor.
+* **CodeIgniter 4:** Framework PHP leve e performático utilizado para construção da API RESTful.
+* **Composer:** Gerenciador de dependências do PHP.
+
+### Banco de Dados
+* **MySQL 8:** Banco de dados relacional.
+* **Migrations:** Controle de versão da estrutura do banco de dados via código.
+* **Seeds:** Automação para popular o banco de dados com dados iniciais de teste.
+
+---
+
+## 🛠️ Pré-requisitos
+
+Para executar este projeto localmente, certifique-se de ter as seguintes ferramentas instaladas:
+
+1.  **XAMPP** (ou ambiente similar com PHP 8.1+ e MySQL).
+    * *Atenção:* É necessário habilitar a extensão `intl` no arquivo `php.ini` do seu PHP.
+        * C:\xampp\php > abrir o arquivo php.ini com o bloco de notas > pesquisar por "extension=intl" e caso tiver ";" no início, remover e salvar.
+2.  **Composer** (Gerenciador de dependências do PHP).
+3.  **Git**.
+4.  **Node.js** e **NPM** (Para o Front-end).
+
+---
+
+## ⚙️ Instalação e Configuração (Back-end)
+
+Siga os passos abaixo para levantar a API e o Banco de Dados.
+
+### 1. Clonar o Repositório
+
+```bash
+git clone [https://github.com/SEU-USUARIO/NOME-DO-REPO.git](https://github.com/SEU-USUARIO/NOME-DO-REPO.git)
+cd projeto-delta
+
+```
+
+### 2. Configurar o Back-end (CodeIgniter 4)
+
+Acesse a pasta da API e instale as dependências:
+
+```bash
+cd api
+composer install
+
+```
+
+### 3. Configurar o Banco de Dados
+
+1. Inicie o serviço **MySQL** (via XAMPP Control Panel ou terminal).
+2. Crie um banco de dados **vazio** chamado `desafio_delta`.
+3. Na raiz da pasta `api`, renomeie o arquivo `env` para `.env`:
+* **Windows:** `ren env .env`
+* **Linux/Mac:** `mv env .env`
+
+
+4. Abra o arquivo `.env` e configure suas credenciais de banco de dados (geralmente o XAMPP usa usuário `root` e senha vazia):
+
+```ini
+# .env
+CI_ENVIRONMENT = development
+
+database.default.hostname = localhost
+database.default.database = desafio_delta
+database.default.username = root
+database.default.password = 
+database.default.DBDriver = MySQLi
+
+```
+
+### 4. Executar Migrations e Seeds
+
+O projeto utiliza Migrations para estruturar o banco e Seeds para popular dados iniciais de teste (Admin e Alunos). Execute:
+
+```bash
+php spark migrate
+php spark db:seed UserSeeder
+
+```
+
+### 5. Iniciar o Servidor
+
+```bash
+php spark serve
+
+```
+
+A API estará acessível em: `http://localhost:8080`
+
+---
+
+## ✅ Como Testar (Autenticação)
+
+Para testar a API, o Seed inicial cria automaticamente um usuário administrador.
+
+* **Rota de Login:** `POST http://localhost:8080/api/login`
+* **Credenciais:**
+* **Email:** `admin@admin.com`
+* **Senha:** `123456`
+
+---
+
+## 📂 Estrutura do Projeto
+
+O projeto adota uma arquitetura de monorepo (múltiplas aplicações no mesmo repositório) para manter o código centralizado, mas com separação clara de domínios:
+
+* `/api`: Contém todo o código fonte do Back-end (CodeIgniter 4).
+* `/web`: Contém o código fonte do Front-end (ReactJS).
+
+---
+
+## 📝 Decisões de Arquitetura
+
+* **Migrations:** Utilizadas para garantir que a estrutura do banco de dados seja replicável e versionada em qualquer ambiente de desenvolvimento ou produção.
+* **Seeds:** Implementados para facilitar o setup inicial, inserindo os dados básicos necessários (como o usuário administrador) para testar a aplicação imediatamente.
+* **Segurança:** Utilização de `password_hash` nativo do PHP para criptografia de senhas e validação estrita de dados no lado do servidor antes de qualquer interação com o banco de dados.
+
+
+
+```
+
+```
