@@ -9,14 +9,14 @@ class StudentController extends ResourceController
     protected $modelName = 'App\Models\StudentModel';
     protected $format    = 'json';
 
-    // 1. Listar todos os alunos cadastrados (GET /api/students)
+    // Fnc para listar todos alunos cadastrados (GET /api/students)
     public function index()
     {
         $alunos = $this->model->findAll();
         return $this->respond($alunos);
     }
 
-    // 2. Visualizar os detalhes de um aluno específico (GET /api/students/{id})
+    // Fnc para visualizar dados de um aluno especifico (GET /api/students/{id})
     public function show($id = null)
     {
         $aluno = $this->model->find($id);
@@ -28,42 +28,121 @@ class StudentController extends ResourceController
         return $this->failNotFound('Aluno não encontrado.');
     }
 
-    // 3. Adicionar um novo aluno (POST /api/students)
+    // Fnc para adicionar novo aluno (POST /api/students)
     public function create()
     {
         // Regras de validação
         $rules = [
-            'name'    => 'required|min_length[3]',
-            'email'   => 'required|valid_email|is_unique[students.email]',
-            'phone'   => 'required',
-            'address' => 'required'
+            'name'    => [
+                'rules'  => 'required|min_length[3]',
+                'errors' => [
+                    'required'   => 'O campo Nome é obrigatório.',
+                    'min_length' => 'O Nome deve ter pelo menos 3 caracteres.'
+                ]
+            ],
+            'email'   => [
+                'rules'  => 'required|valid_email',
+                'errors' => [
+                    'required'    => 'O campo E-mail é obrigatório.',
+                    'valid_email' => 'Por favor, insira um e-mail válido (ex: email@dominio.com).'
+                ]
+            ],
+            'phone'   => [
+                'rules'  => 'required|numeric', // Bloqueia letras no backend
+                'errors' => [
+                    'required' => 'O campo Telefone é obrigatório.',
+                    'numeric'  => 'O campo Telefone deve conter APENAS NÚMEROS.'
+                ]
+            ],
+            'address' => [
+                'rules'  => 'required',
+                'errors' => [
+                    'required' => 'O campo Endereço é obrigatório.'
+                ]
+            ],
         ];
 
+        // Se a validação falhar, devolvemos o erro
         if (!$this->validate($rules)) {
-            return $this->fail($this->validator->getErrors());
+            return $this->response->setStatusCode(400)->setJSON([
+                'messages' => $this->validator->getErrors()
+            ]);
         }
 
-        // Pega os dados JSON enviados
-        $data = $this->request->getJSON(true);
+        $json = $this->request->getJSON(true);
+        
+        $email   = $json['email'] ?? '';
+        $phone   = $json['phone'] ?? '';
+        $name    = $json['name'] ?? '';
+        $address = $json['address'] ?? '';
 
-        // Salva no banco de dados
+        // Caso for um aluno inativo, faz restauração
+        $deletedStudent = $this->model->withDeleted()
+                                      ->where('deleted_at IS NOT NULL')
+                                      ->groupStart()
+                                          ->where('email', $email)
+                                          ->orWhere('phone', $phone)
+                                          ->orWhere('name', $name)
+                                      ->groupEnd()
+                                      ->first();
+
+        if ($deletedStudent) {
+            $campo = 'dado';
+            if ($deletedStudent['email'] === $email) $campo = 'e-mail';
+            elseif ($deletedStudent['phone'] === $phone) $campo = 'telefone';
+            elseif ($deletedStudent['name'] === $name) $campo = 'nome';
+
+            return $this->response->setStatusCode(409)->setJSON([
+                'action'  => 'restore',
+                'id'      => $deletedStudent['id'],
+                'message' => "O {$campo} introduzido já pertence a um aluno inativo. Deseja restaurar a inscrição deste aluno?"
+            ]);
+        }
+
+        // Verifica se já existe um aluno ATIVO com os dados inseridos, evitando duplicação
+        $activeStudent = $this->model->groupStart()
+                                     ->where('email', $email)
+                                     ->orWhere('phone', $phone)
+                                     ->orWhere('name', $name)
+                                     ->groupEnd()
+                                     ->first();
+
+        if ($activeStudent) {
+            $campo = 'dado';
+            if ($activeStudent['email'] === $email) $campo = 'e-mail';
+            elseif ($activeStudent['phone'] === $phone) $campo = 'telefone';
+            elseif ($activeStudent['name'] === $name) $campo = 'nome';
+
+            return $this->response->setStatusCode(400)->setJSON([
+                'messages' => [
+                    'conflict' => "Este {$campo} já está registado num aluno ativo. Por favor, verifique os dados."
+                ]
+            ]);
+        }
+        
+        // Salva o aluno
+        $data = [
+            'name'    => $name,
+            'email'   => $email,
+            'phone'   => $phone,
+            'address' => $address,
+        ];
+
         $this->model->insert($data);
         $data['id'] = $this->model->getInsertID();
 
         return $this->respondCreated($data, 'Aluno cadastrado com sucesso.');
     }
 
-    // 4. Atualizar as informações de um aluno (PUT /api/students/{id})
+    // Fnc atualiza informações de um aluno (PUT /api/students/{id})
     public function update($id = null)
     {
-        // Verifica se o aluno existe primeiro
         if (!$this->model->find($id)) {
             return $this->failNotFound('Aluno não encontrado para atualização.');
         }
 
         $data = $this->request->getJSON(true);
 
-        // Atualiza no banco
         $this->model->update($id, $data);
         
         return $this->respond([
@@ -72,16 +151,24 @@ class StudentController extends ResourceController
         ]);
     }
 
-    // 5. Excluir um aluno do sistema (DELETE /api/students/{id})
+    // Fnc aplica data de deleção do aluno (DELETE /api/students/{id})
     public function delete($id = null)
     {
         if (!$this->model->find($id)) {
             return $this->failNotFound('Aluno não encontrado.');
         }
 
-        // Preenche coluna deleted_at
         $this->model->delete($id);
         
         return $this->respondDeleted(['id' => $id, 'message' => 'Aluno excluído com sucesso.']);
+    }
+
+    // Fnc restaura aluno inativo (PUT /api/students/{id}/restore)
+    public function restore($id)
+    {
+        // Limpa a data de deleted_at
+        $this->model->builder()->where('id', $id)->update(['deleted_at' => null]);
+        
+        return $this->response->setJSON(['message' => 'Aluno restaurado com sucesso!']);
     }
 }

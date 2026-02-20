@@ -2,18 +2,22 @@ import { useStudents } from './useStudents';
 import { useNavigate } from 'react-router-dom';
 
 export function Students() {
-  const { 
-    students, 
-    loading, 
-    isModalOpen, 
-    setIsModalOpen, 
-    formData, 
-    setFormData, 
+  const {
+    loading,
+    isModalOpen,
+    setIsModalOpen,
+    formData,
+    setFormData,
     handleSaveStudent,
     openEditModal,
     closeModal,
     handleDeleteStudent,
-    editingId
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    filteredStudents,
+    viewingStudent,
+    setViewingStudent,
   } = useStudents();
   const navigate = useNavigate();
 
@@ -29,7 +33,7 @@ export function Students() {
       <div className="max-w-6xl mx-auto">
         
         <div className="flex justify-between items-center mb-8">
-          <h1 className="text-3xl font-bold text-gray-800">Meus Alunos</h1>
+          <h1 className="text-3xl font-bold text-gray-800">Alunos</h1>
           <button 
             onClick={handleLogout}
             className="text-gray-600 hover:text-red-600 font-medium transition-colors"
@@ -41,9 +45,18 @@ export function Students() {
         <div className="bg-white rounded-lg shadow overflow-hidden">
           <div className="p-6 border-b border-gray-200 flex justify-between items-center bg-gray-50">
             <h2 className="text-lg font-semibold text-gray-700">Listagem Geral</h2>
+            
+            <input
+              type="text"
+              placeholder="Buscar por nome, e-mail ou telefone..."
+              className="w-full max-w-md px-4 py-2 border border-gray-300 rounded-md outline-none focus:border-blue-500"
+              value={searchTerm}
+              onChange={(e) => setSearchTerm(e.target.value)}
+            />
+
             <button
               onClick={() => setIsModalOpen(true)}
-              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition font-medium">
+              className="bg-blue-600 text-white px-4 py-2 rounded-md hover:bg-blue-700 transition font-medium cursor-pointer">
               + Novo Aluno
             </button>
           </div>
@@ -61,26 +74,33 @@ export function Students() {
                 </tr>
               </thead>
               <tbody>
-                {students.length === 0 ? (
+                {filteredStudents.length === 0 ? (
                   <tr>
                     <td colSpan={4} className="p-8 text-center text-gray-500">Nenhum aluno cadastrado ainda.</td>
                   </tr>
                 ) : (
-                  students.map((student) => (
+                  filteredStudents.map((student) => (
                     <tr key={student.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
                       <td className="p-4 text-gray-800 font-medium">{student.name}</td>
                       <td className="p-4 text-gray-600">{student.email}</td>
                       <td className="p-4 text-gray-600">{student.phone}</td>
                       <td className="p-4 text-center">
+                        <button 
+                          onClick={() => setViewingStudent(student)}
+                          className="text-gray-500 hover:text-gray-700 mr-4 font-medium transition-colors cursor-pointer"
+                          title="Ver todos os detalhes"
+                        >
+                          🔍
+                        </button>
                         <button
                           onClick={() => openEditModal(student)}
-                          className="text-blue-500 hover:text-blue-700 mr-4 font-medium"
+                          className="text-blue-500 hover:text-blue-700 mr-4 font-medium cursor-pointer"
                         >
                           Editar
                         </button>
                         <button
                           onClick={() => handleDeleteStudent(student.id)}
-                          className="text-red-500 hover:text-red-700 font-medium"
+                          className="text-red-500 hover:text-red-700 font-medium cursor-pointer"
                         >
                           Excluir
                         </button>
@@ -129,10 +149,14 @@ export function Students() {
                 <label className="block text-sm font-medium text-gray-700 mb-1">Telefone</label>
                 <input
                   type="text"
+                  inputMode="numeric"
+                  maxLength={15}
                   required
                   className="w-full px-3 py-2 border border-gray-300 rounded-md outline-none focus:border-blue-500"
                   value={formData.phone}
-                  onChange={(e) => setFormData({ ...formData, phone: e.target.value })}
+                  onChange={(e) => {
+                    const somenteNumeros = e.target.value.replace(/\D/g, '');
+                    setFormData({ ...formData, phone: somenteNumeros });}}
                 />
               </div>
 
@@ -163,6 +187,61 @@ export function Students() {
                 </button>
               </div>
             </form>
+          </div>
+        </div>
+      )}
+
+      {/* MODAL DA LUPA (Ver Detalhes) */}
+      {viewingStudent && (
+        <div className="fixed inset-0 bg-black/50 flex items-center justify-center z-50">
+          <div className="bg-white rounded-lg p-8 w-full max-w-md shadow-xl relative">
+            
+            <button 
+              onClick={() => setViewingStudent(null)}
+              className="absolute top-4 right-4 text-gray-400 hover:text-gray-600 font-bold text-xl"
+            >
+              &times;
+            </button>
+
+            <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Detalhes do Aluno</h2>
+            
+            <div className="space-y-4">
+              {/* Espaço reservado para a Foto do Perfil no próximo passo! */}
+              <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto flex items-center justify-center border-2 border-dashed border-gray-400">
+                <span className="text-gray-400 text-sm">Sem Foto</span>
+              </div>
+
+              <div>
+                <span className="block text-sm text-gray-500 font-semibold uppercase">Nome Completo</span>
+                <p className="text-gray-800 text-lg">{viewingStudent.name}</p>
+              </div>
+              
+              <div>
+                <span className="block text-sm text-gray-500 font-semibold uppercase">E-mail</span>
+                <p className="text-gray-800">{viewingStudent.email}</p>
+              </div>
+
+              <div>
+                <span className="block text-sm text-gray-500 font-semibold uppercase">Telefone</span>
+                <p className="text-gray-800">{viewingStudent.phone}</p>
+              </div>
+
+              <div>
+                <span className="block text-sm text-gray-500 font-semibold uppercase">Endereço Completo</span>
+                <p className="text-gray-800 bg-gray-50 p-3 rounded border border-gray-100 mt-1">
+                  {viewingStudent.address}
+                </p>
+              </div>
+            </div>
+
+            <div className="mt-8 flex justify-end">
+              <button
+                onClick={() => setViewingStudent(null)}
+                className="px-4 py-2 bg-blue-600 text-white rounded-md hover:bg-blue-700 font-medium transition w-full"
+              >
+                Fechar
+              </button>
+            </div>
           </div>
         </div>
       )}

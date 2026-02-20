@@ -6,6 +6,11 @@ Este repositório contém a solução para o desafio técnico de desenvolvimento
 
 O objetivo é desenvolver um sistema para gerenciar informações de alunos (nome, email, telefone, endereço e foto), permitindo a criação, leitura, atualização e exclusão (CRUD) desses registros. O projeto segue uma arquitetura **RESTful**, separando claramente o Back-end (API) do Front-end.
 
+### ✨ Funcionalidades Extras Implementadas
+* **Restauração Inteligente (Soft Delete):** O sistema identifica se o usuário tentar recadastrar dados únicos (nome, e-mail, telefone) de um aluno excluído e oferece a opção de restaurar a inscrição, ou se for ativo, avisa que já existe.
+* **Busca e Filtro em Tempo Real:** Pesquisa instantânea de alunos no Front-end sem sobrecarregar a API.
+* **Validações Rigorosas:** Tratamento de erros detalhados vindos do Back-end com feedback em português para o usuário, além de bloqueios de máscara no Front-end (ex: telefone apenas números).
+
 ## 🚀 Tecnologias Utilizadas
 
 O projeto foi desenvolvido utilizando uma stack moderna, priorizando a organização, tipagem estática e componentização.
@@ -47,7 +52,7 @@ Siga os passos abaixo para levantar a API e o Banco de Dados.
 ### 1. Clonar o Repositório
 
 ```bash
-git clone [https://github.com/SEU-USUARIO/NOME-DO-REPO.git](https://github.com/SEU-USUARIO/NOME-DO-REPO.git)
+git clone (https://github.com/bruno-ssilveira/projeto-delta.git)
 cd projeto-delta
 
 ```
@@ -108,14 +113,38 @@ A API estará acessível em: `http://localhost:8080`
 
 ---
 
-## ✅ Como Testar (Autenticação)
+## 💻 Instalação e Configuração (Front-end)
 
-Para testar a API, o Seed inicial cria automaticamente um usuário administrador.
+Com a API rodando, abra um **novo terminal** para iniciar a interface em React:
 
-* **Rota de Login:** `POST http://localhost:8080/api/login`
-* **Credenciais:**
-* **Email:** `admin@admin.com`
-* **Senha:** `123456`
+### 1. Acessar a pasta do Front-end
+```bash
+cd web
+```
+### 2. Instalar as dependências
+```bash
+npm install
+```
+### 3. Iniciar a aplicação
+```bash
+npm run dev
+```
+
+No terminal irá informar o link para acessar o front-end, possivelmente em: http://localhost:5173
+
+
+---
+
+## ✅ Como Testar o Sistema
+
+O Seed executado no passo 4 do Back-end criou automaticamente um usuário administrador para você acessar o sistema.
+
+1. Acesse a URL do Front-end gerada no terminal (geralmente `http://localhost:5173`).
+2. Na tela inicial, realize o login utilizando as seguintes credenciais:
+   * **E-mail:** `admin@admin.com`
+   * **Senha:** `123456`
+
+*(Se preferir testar a API diretamente via Postman/Insomnia, a rota de autenticação é um `POST` para `http://localhost:8080/api/login` com as mesmas credenciais).*
 
 ---
 
@@ -124,7 +153,7 @@ Para testar a API, o Seed inicial cria automaticamente um usuário administrador
 O projeto adota uma arquitetura de monorepo (múltiplas aplicações no mesmo repositório) para manter o código centralizado, mas com separação clara de domínios:
 
 * `/api`: Contém todo o código fonte do Back-end (CodeIgniter 4).
-* `/web`: Contém o código fonte do Front-end (ReactJS).
+* `/web`: Contém o código fonte do Front-end (React).
 
 ---
 

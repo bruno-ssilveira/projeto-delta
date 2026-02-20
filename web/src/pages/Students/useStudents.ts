@@ -16,6 +16,15 @@ export function useStudents() {
   const [isModalOpen, setIsModalOpen] = useState(false);
   const [formData, setFormData] = useState({ name: '', email: '', phone: '', address: '' });
   const [editingId, setEditingId] = useState<number | null>(null);
+  const [searchTerm, setSearchTerm] = useState('');
+  const [viewingStudent, setViewingStudent] = useState<Student | null>(null);
+
+  // Cria uma nova lista para filtrar aluno
+  const filteredStudents = students.filter(student => 
+    student.name.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    student.email.toLowerCase().includes(searchTerm.toLowerCase()) ||
+    student.phone.includes(searchTerm)
+  );
 
   // Fnc para buscar alunos
   const fetchStudents = async () => {
@@ -53,7 +62,7 @@ export function useStudents() {
     setIsModalOpen(true);
   };
 
-  // Fnc para criar/editar aluno
+// Fnc para criar/editar aluno
   const handleSaveStudent = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     try {
@@ -71,7 +80,30 @@ export function useStudents() {
       fetchStudents();
     } catch (error) {
       if (axios.isAxiosError(error)) {
-        alert(error.response?.data?.messages?.email || 'Erro ao guardar o aluno.');
+        if (error.response?.status === 409 && error.response?.data?.action === 'restore') {
+            const wantToRestore = window.confirm(error.response.data.message);
+            
+            if (wantToRestore) {
+                try {
+                    await api.put(`/students/${error.response.data.id}/restore`);
+                    alert('Inscrição restaurada com sucesso!');
+                    closeModal();
+                    fetchStudents();
+                } catch {
+                    alert('Erro ao restaurar aluno.');
+                }
+            }
+            return;
+        }
+
+        const messages = error.response?.data?.messages;
+        if (messages) {
+          const errorString = Object.values(messages).join('\n');
+          alert(`Atenção:\n${errorString}`);
+        } else {
+          console.error("Erro do Servidor:", error.response || error);
+          alert('Erro ao guardar o aluno.');
+        }
       }
     }
   };
@@ -79,7 +111,7 @@ export function useStudents() {
   // Fnc para excluir aluno
   const handleDeleteStudent = async (id: number) => {
     // Pede confirmação antes de apagar
-    if (window.confirm('Tem a certeza que deseja excluir este aluno? Esta ação não pode ser desfeita.')) {
+    if (window.confirm('Tem certeza que deseja excluir este aluno?')) {
       try {
         await api.delete(`/students/${id}`);
         fetchStudents(); // Recarrega a lista
@@ -101,6 +133,11 @@ export function useStudents() {
     openEditModal,
     closeModal,
     handleDeleteStudent,
-    editingId
+    editingId,
+    searchTerm,
+    setSearchTerm,
+    filteredStudents,
+    viewingStudent,
+    setViewingStudent
   };
 }
