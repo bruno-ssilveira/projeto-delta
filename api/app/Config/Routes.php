@@ -14,4 +14,7 @@ $routes->group('api', ['namespace' => 'App\Controllers\Api'], function($routes) 
 
     // Rotas de Alunos (cria os endpoints padrão RESTful)
     $routes->resource('students', ['controller' => 'StudentController', 'filter' => 'auth']);
+
+    // Libera requisições
+    $routes->options('(:any)', static function () {});
 });

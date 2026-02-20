@@ -71,7 +71,7 @@ composer install
 * **Linux/Mac:** `mv env .env`
 
 
-4. Abra o arquivo `.env` e configure suas credenciais de banco de dados (geralmente o XAMPP usa usuário `root` e senha vazia):
+4. Abra o arquivo `.env` e configure suas credenciais de banco de dados e a permissão de CORS para o Front-end (geralmente o XAMPP usa usuário `root` e senha vazia):
 
 ```ini
 # .env
@@ -82,6 +82,8 @@ database.default.database = desafio_delta
 database.default.username = root
 database.default.password = 
 database.default.DBDriver = MySQLi
+
+CORS_ORIGIN = "http://localhost:5173"
 
 ```
 
