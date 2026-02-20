@@ -81,7 +81,20 @@ export function Students() {
                 ) : (
                   filteredStudents.map((student) => (
                     <tr key={student.id} className="border-b border-gray-100 hover:bg-gray-50 transition-colors">
-                      <td className="p-4 text-gray-800 font-medium">{student.name}</td>
+                      <td className="p-4 text-gray-800 font-medium">
+                        {student.photo ? (
+                          <img 
+                            src={`http://localhost:8080/uploads/students/${student.photo}`} 
+                            alt={student.name} 
+                            className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                          />
+                        ) : (
+                          <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
+                            {student.name.charAt(0).toUpperCase()}
+                          </div>
+                        )}
+                        {student.name}
+                      </td>
                       <td className="p-4 text-gray-600">{student.email}</td>
                       <td className="p-4 text-gray-600">{student.phone}</td>
                       <td className="p-4 text-center">
@@ -171,6 +184,20 @@ export function Students() {
                 />
               </div>
 
+              <div>
+                <label className="block text-sm font-medium text-gray-700 mb-1">Foto de Perfil</label>
+                <input
+                  type="file"
+                  accept="image/png, image/jpeg, image/jpg, image/webp"
+                  className="w-full px-3 py-2 border border-gray-300 rounded-md outline-none focus:border-blue-500"
+                  onChange={(e) => {
+                    if (e.target.files && e.target.files.length > 0) {
+                      setFormData({ ...formData, photo: e.target.files[0] });
+                    }
+                  }}
+                />
+              </div>
+
               <div className="flex justify-end gap-3 mt-8">
                 <button
                   type="button"
@@ -206,10 +233,17 @@ export function Students() {
             <h2 className="text-2xl font-bold mb-6 text-gray-800 border-b pb-2">Detalhes do Aluno</h2>
             
             <div className="space-y-4">
-              {/* Espaço reservado para a Foto do Perfil no próximo passo! */}
-              <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto flex items-center justify-center border-2 border-dashed border-gray-400">
-                <span className="text-gray-400 text-sm">Sem Foto</span>
-              </div>
+              {viewingStudent.photo ? (
+                <img 
+                  src={`http://localhost:8080/uploads/students/${viewingStudent.photo}`} 
+                  alt="Foto do Aluno" 
+                  className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-white shadow-lg"
+                />
+              ) : (
+                <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto flex items-center justify-center border-2 border-dashed border-gray-400">
+                  <span className="text-gray-400 text-sm">Sem Foto</span>
+                </div>
+              )}
 
               <div>
                 <span className="block text-sm text-gray-500 font-semibold uppercase">Nome Completo</span>

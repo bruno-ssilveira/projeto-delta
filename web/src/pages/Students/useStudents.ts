@@ -8,13 +8,14 @@ export interface Student {
   email: string;
   phone: string;
   address: string;
+  photo?: string;
 }
 
 export function useStudents() {
   const [students, setStudents] = useState<Student[]>([]);
   const [loading, setLoading] = useState(true);
   const [isModalOpen, setIsModalOpen] = useState(false);
-  const [formData, setFormData] = useState({ name: '', email: '', phone: '', address: '' });
+  const [formData, setFormData] = useState({ name: '', email: '', phone: '', address: '', photo: null as File | null });
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [viewingStudent, setViewingStudent] = useState<Student | null>(null);
@@ -47,7 +48,7 @@ export function useStudents() {
   const closeModal = () => {
     setIsModalOpen(false);
     setEditingId(null);
-    setFormData({ name: '', email: '', phone: '', address: '' });
+    setFormData({ name: '', email: '', phone: '', address: '', photo: null });
   };
 
   // Fnc para abrir modal em modo edição
@@ -57,22 +58,37 @@ export function useStudents() {
       name: student.name,
       email: student.email,
       phone: student.phone,
-      address: student.address
+      address: student.address,
+      photo: null
     });
     setIsModalOpen(true);
   };
 
 // Fnc para criar/editar aluno
-  const handleSaveStudent = async (e: React.SyntheticEvent) => {
+const handleSaveStudent = async (e: React.SyntheticEvent) => {
     e.preventDefault();
     try {
+      const payload = new FormData();
+      payload.append('name', formData.name);
+      payload.append('email', formData.email);
+      payload.append('phone', formData.phone);
+      payload.append('address', formData.address);
+      
+      // Só anexa a foto se o usuário tiver escolhido um arquivo
+      if (formData.photo) {
+        payload.append('photo', formData.photo);
+      }
+
       if (editingId) {
-        // Se tem ID de edição, atualiza (PUT)
-        await api.put(`/students/${editingId}`, formData);
+        payload.append('_method', 'PUT');
+        await api.post(`/students/${editingId}`, payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
         alert('Aluno atualizado com sucesso!');
       } else {
-        // Se não tem ID, cria um novo (POST)
-        await api.post('/students', formData);
+        await api.post('/students', payload, {
+          headers: { 'Content-Type': 'multipart/form-data' }
+        });
         alert('Aluno registado com sucesso!');
       }
       
@@ -82,7 +98,6 @@ export function useStudents() {
       if (axios.isAxiosError(error)) {
         if (error.response?.status === 409 && error.response?.data?.action === 'restore') {
             const wantToRestore = window.confirm(error.response.data.message);
-            
             if (wantToRestore) {
                 try {
                     await api.put(`/students/${error.response.data.id}/restore`);
