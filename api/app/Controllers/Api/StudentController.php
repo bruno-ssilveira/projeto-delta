@@ -60,21 +60,31 @@ class StudentController extends ResourceController
                     'required' => 'O campo Endereço é obrigatório.'
                 ]
             ],
+            'photo'   => [
+                'rules'  => 'permit_empty|is_image[photo]|mime_in[photo,image/jpg,image/jpeg,image/png,image/webp]|max_size[photo,2048]',
+                'errors' => [
+                    'is_image' => 'O arquivo enviado não é uma imagem válida.',
+                    'mime_in'  => 'A foto deve estar no formato JPG, JPEG, PNG ou WEBP.',
+                    'max_size' => 'A foto não pode ter mais de 2MB.'
+                ]
+            ],
         ];
 
-        // Se a validação falhar, devolvemos o erro
         if (!$this->validate($rules)) {
             return $this->response->setStatusCode(400)->setJSON([
                 'messages' => $this->validator->getErrors()
             ]);
         }
 
-        $json = $this->request->getJSON(true);
-        
-        $email   = $json['email'] ?? '';
-        $phone   = $json['phone'] ?? '';
-        $name    = $json['name'] ?? '';
-        $address = $json['address'] ?? '';
+        $json = [];
+        $contentType = $this->request->getHeaderLine('Content-Type');
+        if (strpos($contentType, 'application/json') !== false) {
+            $json = $this->request->getJSON(true) ?? [];
+        }
+        $email   = $json['email']   ?? $this->request->getVar('email');
+        $phone   = $json['phone']   ?? $this->request->getVar('phone');
+        $name    = $json['name']    ?? $this->request->getVar('name');
+        $address = $json['address'] ?? $this->request->getVar('address');
 
         // Caso for um aluno inativo, faz restauração
         $deletedStudent = $this->model->withDeleted()
@@ -119,6 +129,17 @@ class StudentController extends ResourceController
                 ]
             ]);
         }
+
+        // Upload da foto
+        $photoName = null;
+        $file = $this->request->getFile('photo');
+        
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            // Gera um nome aleatório único para não haver conflitos (ex: 168434_foto.jpg)
+            $photoName = $file->getRandomName();
+            // Salva na pasta public/uploads/students
+            $file->move(ROOTPATH . 'public/uploads/students', $photoName);
+        }
         
         // Salva o aluno
         $data = [
@@ -126,6 +147,7 @@ class StudentController extends ResourceController
             'email'   => $email,
             'phone'   => $phone,
             'address' => $address,
+            'photo'   => $photoName
         ];
 
         $this->model->insert($data);
@@ -137,11 +159,38 @@ class StudentController extends ResourceController
     // Fnc atualiza informações de um aluno (PUT /api/students/{id})
     public function update($id = null)
     {
-        if (!$this->model->find($id)) {
+        $alunoAntigo = $this->model->find($id);
+        
+        if (!$alunoAntigo) {
             return $this->failNotFound('Aluno não encontrado para atualização.');
         }
 
-        $data = $this->request->getJSON(true);
+        $json = [];
+        $contentType = $this->request->getHeaderLine('Content-Type');
+        if (strpos($contentType, 'application/json') !== false) {
+            $json = $this->request->getJSON(true) ?? [];
+        }
+        
+        $data = [
+            'name'    => $json['name']    ?? $this->request->getVar('name'),
+            'email'   => $json['email']   ?? $this->request->getVar('email'),
+            'phone'   => $json['phone']   ?? $this->request->getVar('phone'),
+            'address' => $json['address'] ?? $this->request->getVar('address'),
+        ];
+
+        // Processa a nova foto se for enviada
+        $file = $this->request->getFile('photo');
+        
+        if ($file && $file->isValid() && !$file->hasMoved()) {
+            $photoName = $file->getRandomName();
+            $file->move(ROOTPATH . 'public/uploads/students', $photoName);
+            $data['photo'] = $photoName;
+
+            // Se o aluno já tinha uma foto, apaga a antiga para não acumular lixo no servidor
+            if (!empty($alunoAntigo['photo']) && file_exists(ROOTPATH . 'public/uploads/students/' . $alunoAntigo['photo'])) {
+                unlink(ROOTPATH . 'public/uploads/students/' . $alunoAntigo['photo']);
+            }
+        }
 
         $this->model->update($id, $data);
         
