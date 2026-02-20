@@ -1,11 +1,14 @@
 import { useState } from 'react';
 import { api } from '../../services/api';
 import axios from 'axios';
+import { useNavigate } from 'react-router-dom';
 
 export function useLogin() {
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [error, setError] = useState('');
+
+  const navigate = useNavigate();
 
   const handleLogin = async (e: React.SyntheticEvent) => {
     e.preventDefault();
@@ -21,7 +24,7 @@ export function useLogin() {
       localStorage.setItem('@Delta:token', token);
       localStorage.setItem('@Delta:user', JSON.stringify(user));
 
-      alert('Login realizado com sucesso!');
+      navigate('/alunos');
       
     } catch (err) {
       if (axios.isAxiosError(err)) {
