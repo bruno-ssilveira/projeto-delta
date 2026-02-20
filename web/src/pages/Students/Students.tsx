@@ -18,6 +18,8 @@ export function Students() {
     filteredStudents,
     viewingStudent,
     setViewingStudent,
+    expandedPhoto,
+    setExpandedPhoto,
   } = useStudents();
   const navigate = useNavigate();
 
@@ -86,7 +88,8 @@ export function Students() {
                           <img 
                             src={`http://localhost:8080/uploads/students/${student.photo}`} 
                             alt={student.name} 
-                            className="w-10 h-10 rounded-full object-cover border border-gray-200"
+                            className="w-10 h-10 rounded-full object-cover border border-gray-200 cursor-pointer hover:opacity-80 transition-opacity"
+                            onClick={() => setExpandedPhoto(`http://localhost:8080/uploads/students/${student.photo}`)}
                           />
                         ) : (
                           <div className="w-10 h-10 rounded-full bg-blue-100 text-blue-600 flex items-center justify-center font-bold">
@@ -237,7 +240,9 @@ export function Students() {
                 <img 
                   src={`http://localhost:8080/uploads/students/${viewingStudent.photo}`} 
                   alt="Foto do Aluno" 
-                  className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-white shadow-lg"
+                  // Adicionamos cursor-pointer, hover e o onClick
+                  className="w-24 h-24 rounded-full mx-auto object-cover border-4 border-white shadow-lg cursor-pointer hover:opacity-80 transition-opacity"
+                  onClick={() => setExpandedPhoto(`http://localhost:8080/uploads/students/${viewingStudent.photo}`)}
                 />
               ) : (
                 <div className="w-24 h-24 bg-gray-200 rounded-full mx-auto flex items-center justify-center border-2 border-dashed border-gray-400">
@@ -277,6 +282,29 @@ export function Students() {
               </button>
             </div>
           </div>
+        </div>
+      )}
+
+      {/* MODAL DA FOTO EXPANDIDA */}
+      {expandedPhoto && (
+        <div 
+          className="fixed inset-0 bg-black/90 flex items-center justify-center z-60 p-4 cursor-pointer"
+          onClick={() => setExpandedPhoto(null)} // Fecha ao clicar fora
+        >
+          {/* Botão de Fechar */}
+          <button 
+            onClick={() => setExpandedPhoto(null)}
+            className="absolute top-6 right-6 text-white hover:text-gray-300 font-bold text-4xl transition-colors"
+          >
+            &times;
+          </button>
+          
+          <img 
+            src={expandedPhoto} 
+            alt="Foto Expandida" 
+            className="max-w-full max-h-[90vh] rounded-lg shadow-2xl cursor-default"
+            onClick={(e) => e.stopPropagation()} // Impede que clicar na própria foto a feche
+          />
         </div>
       )}
 

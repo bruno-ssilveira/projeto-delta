@@ -19,6 +19,7 @@ export function useStudents() {
   const [editingId, setEditingId] = useState<number | null>(null);
   const [searchTerm, setSearchTerm] = useState('');
   const [viewingStudent, setViewingStudent] = useState<Student | null>(null);
+  const [expandedPhoto, setExpandedPhoto] = useState<string | null>(null);
 
   // Cria uma nova lista para filtrar aluno
   const filteredStudents = students.filter(student => 
@@ -153,6 +154,8 @@ const handleSaveStudent = async (e: React.SyntheticEvent) => {
     setSearchTerm,
     filteredStudents,
     viewingStudent,
-    setViewingStudent
+    setViewingStudent,
+    expandedPhoto,
+    setExpandedPhoto
   };
 }

@@ -1,1 +1,3 @@
-api/public/uploads/
+# Ignorar as fotos de upload, mas manter a estrutura de pastas
+api/public/uploads/students/*
+!api/public/uploads/students/.gitkeep
