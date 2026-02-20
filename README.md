@@ -73,11 +73,7 @@ composer install
 
 1. Inicie o serviço **MySQL** (via XAMPP Control Panel ou terminal).
 2. Crie um banco de dados **vazio** chamado `desafio_delta`.
-3. Na raiz da pasta `api`, renomeie o arquivo `env` para `.env`:
-* **Windows:** `ren env .env`
-* **Linux/Mac:** `mv env .env`
-
-
+3. Na raiz da pasta `api`, crie um novo arquivo chamado exatamente `.env` (com o ponto no início).
 4. Abra o arquivo `.env` e configure suas credenciais de banco de dados e a permissão de CORS para o Front-end (geralmente o XAMPP usa usuário `root` e senha vazia) (O link da variável CORS_ORIGIN deve ser o link que seu Front-end estiver rodando.):
 
 ```ini
